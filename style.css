@@ -6,3 +6,18 @@
 @media(max-width:700px){.pizza .heroimg{mask-image:linear-gradient(180deg,transparent,#000 16%);width:calc(100% + 44px);right:22px}.pizza .hero{background:#f6e6ca}.actions{gap:12px}.actions .plain{font-size:13px}}
 
 .notice{padding:10vh 4vw}button:disabled{cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #008a82;outline-offset:3px}dialog{max-height:90dvh;overflow:auto}dialog h3{overflow-wrap:anywhere}
+.hero{background:linear-gradient(122deg,#dbe5ff,#edf3ff);padding-bottom:8%}
+.caption{position:absolute;bottom:18px;right:22px;font-size:14px}
+.tools,.sort{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tools{margin:20px 0 28px;flex-wrap:wrap}.sort{font-size:14px}.sort select{min-height:44px}
+.filters{margin:0}.stamp{color:#066747;letter-spacing:.08em;font-weight:700;font-size:12px;margin-top:24px}
+.review{padding:12px 0;border-bottom:1px solid #ddd}
+summary{cursor:pointer;color:var(--accent);padding:10px 0;font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);padding:14px;font-size:13px}
+.close{flex-shrink:0}dialog h2:focus{outline:none}
+@media(max-width:700px){
+ .hero{padding-bottom:44px}.caption{bottom:14px;right:18px}
+ .sort{width:100%}.tools{margin:16px 0;gap:8px}
+ .qty{gap:6px}.review{font-size:14px}
+}
+@media(max-width:360px){.filters button{padding:0 10px}.heroimg{height:190px;margin-top:-4px}.item img{width:18%}.qty{gap:4px}dialog{padding:16px}}
