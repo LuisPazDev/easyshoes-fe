@@ -1,19 +1,15 @@
 # EasyShoes · Luis Paz Dev
 
-[Open the store](https://luispazdev.github.io/easyshoes-fe/) · [Backend source and tests](https://github.com/LuisPazDev/easyshoes-be) · [Catalog API](https://luispazdev-easyshoes-api.spiritedblackbird32.chatgpt.site/api/catalog)
+[Open storefront](https://luispazdev.github.io/easyshoes-fe/) · [API source and tests](https://github.com/LuisPazDev/easyshoes-be)
 
-A refreshed version of my 2023 educational storefront. Search six sample styles, filter by collection, pick a US size and compare quantities. Different sizes stay on separate lines. The bag is stored locally when possible.
+This educational storefront revisits a 2023 project. Browse six styles, search by color, sort by price and try two sizes of the same shoe. The bag uses browser storage when available.
 
-## How the demo works
+## Demo checkout
 
-The React storefront reads the live catalog from a stateless service. When you confirm, it sends only item IDs, US sizes and quantities. The service recalculates the total in cents. A mismatch or failed request leaves the bag intact. No payment, shipping, account creation or inventory reservation is performed.
-
-The original project used account and payment integrations. They are intentionally disconnected for the public portfolio demo. The project uses the original cart context and optimized copies of the existing product images.
+The public React app sends only product IDs, sizes and quantities to the stateless quote API. A failed request or mismatched total preserves the bag. The browser creates a downloadable synthetic JSON event after verification. Use Last receipt during the session to inspect the most recent event. No customer details, inventory reservations, real orders or payments are involved. This public version has no live CRM connection.
 
 ## Reproduce
 
-Use Node 22+ and npm ci followed by npm run build. Serve index.html, store.js, style.css and the WebP files together. The API allows the GitHub Pages origin. To run locally with the Node API, proxy /api on the same origin and build with SHOP_API=/api-proxy if the proxy strips /api-proxy. Alternatively use the integration test below.
+Use Node 24. Run `npm ci` and `npm run build`. Serve index.html, store.js, style.css and the WebP files together. Keep the bundled license notices. Source lives on main and the compiled site on gh-pages.
 
-With Python Playwright and Chromium installed, run python test.py after building. It serves the local storefront at the intended origin inside a test browser and calls the deployed API. ENGINE=webkit selects WebKit. LIVE=1 runs the checks against GitHub Pages. The tests use fictional selections and do not place orders.
-
-Source lives on main. The gh-pages branch holds the compiled storefront. Keep third-party license notices with redistributions.
+The API allows the GitHub Pages origin. After building, run `python test.py` with Python Playwright and Chromium to serve the local files at the expected origin inside a test browser, using the deployed quote service. Set ENGINE=webkit to run in WebKit or LIVE=1 to check the published version. Tests only use synthetic items.
