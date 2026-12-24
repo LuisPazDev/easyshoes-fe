@@ -37,9 +37,13 @@ function load() {
 function Product({item}){
  const {add}=useContext(CartContext),[option,set]=useState('')
  return <article>
-   <div className={'pic '+item.img}><img src={images[item.img]} alt={item.name+' in '+item.detail}/></div>
+   <div className={'pic '+item.img}><img src={images[item.img]} loading={item.id>3?"lazy":"eager"} decoding="async" alt={item.name+' in '+item.detail}/></div>
    <div className="line"><h3>{item.name}</h3><b>{money(item.price)}</b></div>
    <p>{item.detail}</p>
+   <details className="spec"><summary>View {item.name} details</summary>
+   <p>{item.category} · US sizes {item.options.join(' / ')}</p>
+   <p>Choose a size to add a pair. Each size gets a separate line. The server checks your total before creating a sample receipt.</p>
+   </details>
    <div className="line">
     <select aria-label={'Size for '+item.name} value={option} onChange={e=>set(e.target.value)}>
       <option disabled value="">US size</option>
@@ -75,6 +79,7 @@ function Receipt({receipt,close}){
 function App(){
  const [cart,setCart]=useState(load),[cat,setCat]=useState('All'),[view,setView]=useState('')
  const [receipt,setReceipt]=useState(null),[q,setQ]=useState(''),[sort,setSort]=useState('featured')
+ const [fault,setFault]=useState('normal')
  const [busy,setBusy]=useState(false),[error,err]=useState(''),[saved,save]=useState(true)
  const dlg=useRef(),lock=useRef(false),attempt=useRef(null)
 
@@ -104,8 +109,13 @@ function App(){
    try{
      const body=JSON.stringify({items:cart})
      const headers={'Content-Type':'application/json'}
+     const mode=fault
+     setFault('normal')
+     if(mode==='offline')throw Error('offline')
      const quote=await request('/api/quote',{method:'POST',headers,body})
-     if(quote.total!==subtotal || quote.count!==count || quote.currency!=='USD' || quote.simulation!==true)throw Error()
+     if(mode==='price')quote.total=1
+     if(quote.total!==subtotal)throw Error('price')
+     if(quote.count!==count || quote.currency!=='USD' || quote.simulation!==true)throw Error()
      // Reuse the pending token after a lost acknowledgement, even on refresh.
      if(local && !attempt.current)try{attempt.current=JSON.parse(localStorage.getItem(key+'.pending'))}catch{}
      if(attempt.current?.body!==body)attempt.current={body,token:crypto.randomUUID()}
@@ -121,7 +131,7 @@ function App(){
      }
      setReceipt({event,token,count,status});attempt.current=null
      setCart([]);show('done')
-   }catch{err('Unable to verify this order. Your items are still in the bag. Retry with the same items.')}
+   }catch(e){err(e.message==='price'?'Price mismatch. No receipt created. Your items are still in the bag. Retry to verify.':e.message==='offline'?'Demo outage. Your items are still in the bag. Retry to verify.':'Unable to verify this order. Your items are still in the bag. Retry with the same items.')}
    finally{lock.current=false;setBusy(false)}
  }
 
@@ -133,9 +143,9 @@ function App(){
  </div></header>
  <main id="top" className="wrap">
   <section className="hero"><div className="copy">
-   <small>01　/　SPORT COLLECTION</small>
+   <small>DEMO STORE　/　NO PAYMENTS</small>
    <h1>Move at<br/>your pace.</h1>
-   <p>Everyday sneakers, classic leather and bold silhouettes.</p>
+   <p>Choose a size, add a pair and try a price mismatch at checkout. Your bag stays intact.</p>
    <div className="actions"><a className="cta" href="#catalog" onClick={reset}>Shop collection　↘</a></div>
   </div><img className="heroimg" alt="Motion 01 sneakers" src={images.sporthome}/>
   <div className="caption"><b>Motion 01</b>　{money(catalog[0].price)}</div></section>
@@ -149,7 +159,7 @@ function App(){
    <div className="grid">{results.map(x=><Product key={x.id} item={x}/>)}</div>
    {!results.length&&<p role="status">No matches. <button className="plain" onClick={reset}>Clear filters</button></p>}
   </section>
-  <footer>EasyShoes　 /　 Luis Paz Dev　 ·　 {local?'Local checkout + CRM lab':'Interactive storefront demo'} · No live transactions.</footer>
+  <footer>EasyShoes　 /　 <a href="https://luispazdev.github.io/portfolio/#projects">Luis Paz Dev</a>　 ·　 {local?'Local checkout + CRM lab':'Interactive storefront demo'} · No live transactions.</footer>
  </main>
  <dialog onCancel={e=>{if(busy)e.preventDefault()}} ref={dlg} aria-labelledby="dialogTitle" onClose={()=>{err('');setView('')}}>
   <div className="line"><h2 tabIndex="-1" id="dialogTitle">{({cart:'Your bag',checkout:'Checkout',done:local?'Demo order complete':'Demo check complete'})[view]}</h2>
@@ -169,6 +179,7 @@ function App(){
     <p>{local?'This order goes to the local synthetic CRM lab.':'Only item IDs, sizes and quantities go to the demo API. The JSON receipt is generated on this device.'}</p>
     {cart.map(r=><div className="line review" key={line(r)}><span>{get(r).name} · US {r.option} × {r.quantity}</span><b>{money(get(r).price*r.quantity)}</b></div>)}
     <h3 className="line">Total <span>{money(subtotal)}</span></h3><p>Demo only · No charge</p>
+    <label className="scenario">Try a failure on the next check<select disabled={busy} value={fault} onChange={e=>setFault(e.target.value)}><option value="normal">Normal verification</option><option value="price">Simulate a different price</option><option value="offline">Simulate an outage</option></select></label>
     <button disabled={busy} className="cta">{busy?'Checking order…':'Verify demo order'}</button>
     <button disabled={busy} type="button" className="plain more" onClick={()=>show('cart')}>Back to bag</button>
   </form>}
@@ -178,7 +189,7 @@ function App(){
 }
 const root=createRoot(document.getElementById('root'));
 async function boot(){
- root.render(<main className="wrap notice" role="status"><h1>EasyShoes</h1>Loading collection… The demo server may take a moment to wake up.</main>);
+ root.render(<main className="wrap notice" role="status"><h1>EasyShoes</h1><p>Checking prices and sizes… Preview only until the catalog responds.</p><div className="preview">{[['Motion 01','sporthome'],['Court 02','sportshoes'],['Derby 03','casualhome']].map(([name,img])=><div key={img}><img src={images[img]} alt=""/><b>{name}</b><p>Price pending</p></div>)}</div></main>);
  try{
   const data=await request('/api/catalog');
   if(!Array.isArray(data.catalog)||data.catalog.length!==6||!data.catalog.every((x,i)=>x.id===i+1&&images[x.img]&&Array.isArray(x.options)&&Number.isInteger(x.price)))throw Error();

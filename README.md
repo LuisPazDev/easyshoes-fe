@@ -13,3 +13,4 @@ The public React app sends only product IDs, sizes and quantities to the statele
 Use Node 24. Run `npm ci` and `npm run build`. Serve index.html, store.js, style.css and the WebP files together. Keep the bundled license notices. Source lives on main and the compiled site on gh-pages.
 
 The API allows the GitHub Pages origin. After building, run `python test.py` with Python Playwright and Chromium to serve the local files at the expected origin inside a test browser, using the deployed quote service. Set ENGINE=webkit to run in WebKit or LIVE=1 to check the published version. Tests only use synthetic items.
+At Demo checkout, select an outage or price mismatch. Verify the cart remains intact and retry normally. A successful synthetic quote creates a local receipt only. The preview withholds prices until the catalog responds.
