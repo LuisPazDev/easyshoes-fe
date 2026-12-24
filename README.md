@@ -1,16 +1,25 @@
-# EasyShoes · Luis Paz Dev
+# EasyShoes · Retail operations
 
-[Open storefront](https://luispazdev.github.io/easyshoes-fe/) · [API source and tests](https://github.com/LuisPazDev/easyshoes-be)
+[Explore EasyShoes](https://luispazdev.github.io/easyshoes-fe/)
 
-This educational storefront revisits a 2023 project. Browse six styles, search by color, sort by price and try two sizes of the same shoe. The bag uses browser storage when available.
+Compare 36 styles, save favorites, explore the Motion 01 gallery and select a US size. Add two Motion 01 pairs in size 8 with standard shipping to check a $196 total. Move a shipment to Delivered in Admin and open Orders to request a return.
 
-## Demo checkout
+Only carts limited to the original six styles use the [remote quote service](https://github.com/LuisPazDev/easyshoes-be). Only product IDs, quantities and sizes are sent. Expanded carts and Offline quote use the browser pricing engine. Standard prices include illustrative tax. Express shows a separate example tax.
 
-The public React app sends only product IDs, sizes and quantities to the stateless quote API. A failed request or mismatched total preserves the bag. The browser creates a downloadable synthetic JSON event after verification. Use Last receipt during the session to inspect the most recent event. No customer details, inventory reservations, real orders or payments are involved. This public version has no live CRM connection.
+## Explore the demo
+
+Open Admin to review inventory, manage availability, toggle SAVE10, advance tickets and export the order ledger. Choose Lost acknowledgement at checkout to create a pending handoff. Retry from the queue and replay the same event. The event ID stays stable. Payment declined leaves the cart intact. Orders contains receipts, downloadable JSON and a text invoice.
+
+## Scope
+
+This educational project uses fictional prices, generated product images and a synthetic customer. Taxes, tips, fulfillment, staff controls and CRM receipts are illustrative. No real payments, accounts, messages or merchant connections. The public demo stores state in the current browser. Use a fresh browser context for a clean run. Cross-tab updates need shared storage and a modern HTTPS browser with Web Locks. A temporary session cannot sync.
 
 ## Reproduce
 
-Use Node 24. Run `npm ci` and `npm run build`. Serve index.html, store.js, style.css and the WebP files together. Keep the bundled license notices. Source lives on main and the compiled site on gh-pages.
+Node 24. Run npm ci, npm run build and node --test studio.test.mjs. Serve index.html, style.css, store.js and studio*.webp with the bundled license notices. Source is on main and static assets on gh-pages. Earlier Python flows cover the previous edition only.
 
-The API allows the GitHub Pages origin. After building, run `python test.py` with Python Playwright and Chromium to serve the local files at the expected origin inside a test browser, using the deployed quote service. Set ENGINE=webkit to run in WebKit or LIVE=1 to check the published version. Tests only use synthetic items.
-At Demo checkout, select an outage or price mismatch. Verify the cart remains intact and retry normally. A successful synthetic quote creates a local receipt only. The preview withholds prices until the catalog responds.
+## Local API lab
+
+Run node server.mjs in a private working directory. The SQLite lab is separate from the public browser session. It accepts local CLI requests at http://127.0.0.1:4190 only. Use synthetic fixtures from studio.test.mjs. Never expose this unauthenticated lab as a merchant backend.
+
+GET /api/catalog, /api/inventory, /api/cart, /api/orders, /api/crm and /api/incidents return a revision and data. POST JSON actions with the current rev to /api/cart (add, minus, remove), /api/inventory (stock, hidden), /api/orders (checkout, next, cancel) and /api/webhook (retry by order ID). Re-read on conflict. Amounts are integer USD cents. The test exercises an actual local HTTP restart and duplicate delivery. There is no external webhook destination.
