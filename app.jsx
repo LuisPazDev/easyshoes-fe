@@ -581,7 +581,7 @@ function App() {
           </div>
         )}
         <footer>
-          Luis Paz Dev · Educational storefront · Illustrative product
+          LuisPazDev · Educational storefront · Illustrative product
           images · Fictional data saved in this browser.{" "}
           {nav("Studio", "Explore operations")}
         </footer>
